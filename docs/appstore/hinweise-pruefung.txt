@@ -1,0 +1,8 @@
+cs.ERP is the customer app of IT service companies that run their own cs.ERP server (self-hosted). Customers see their appointments, support requests, invoices and IT documentation. There is no sign-up in the app; accounts are created by the service company.
+
+Demo server: enter {server} as server on the sign-in screen, then sign in with the user name and password given above.
+The appointment "Drucker einrichten (Live-Anfahrt)" always shows the technician approaching on the map (simulated).
+
+The app never asks for the user's location. The map shows the technician's position provided by the server.
+Camera: scanning the pairing QR code and attaching photos to a support request.
+Invoices are for services provided outside the app; nothing can be purchased in the app.

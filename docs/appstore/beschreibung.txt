@@ -1,0 +1,30 @@
+cs.ERP verbindet Sie mit dem IT-Dienstleister, der Ihre Geräte und Netzwerke betreut. Termine, Anfragen, Belege und Ihre IT-Dokumentation haben Sie damit immer griffbereit.
+
+Für die Anmeldung brauchen Sie einen Zugang zum Kundenportal Ihres IT-Dienstleisters, der dafür cs.ERP einsetzt. Eine Registrierung in der App gibt es nicht.
+
+TERMINE
+• Kommende und frühere Termine auf einen Blick
+• Termin mit Wunschtag und Uhrzeit anfragen, Termine absagen
+• Anfahrt am Einsatztag live auf der Karte verfolgen, bis zum Eintreffen
+• Einsatz nach dem Termin mit Sternen bewerten
+
+ANFRAGEN
+• Störung oder Wunsch melden, mit Fotos und Dateien
+• Verlauf ansehen und direkt antworten
+
+MEINE IT
+• Geräte, Netzwerke und weitere Einträge, die Ihr IT-Dienstleister für Sie freigegeben hat
+
+BELEGE
+• Angebote und Rechnungen als PDF öffnen
+• Offene Rechnungen mit dem GiroCode in der Banking-App bezahlen
+
+AUSSERDEM
+• Mitteilungen zu Terminen und Antworten
+• Widget und Apple Watch mit den nächsten Terminen
+• Anmeldung per QR-Code aus dem Kundenportal
+• App-Sperre mit Face ID oder Touch ID
+• Ohne Netz bleiben zuletzt geladene Inhalte sichtbar, Eingaben werden später übertragen
+
+DATENSCHUTZ
+Die App spricht mit dem Server Ihres IT-Dienstleisters. Sie enthält keine Werbung und keine Analysedienste und fragt nie nach Ihrem Standort.

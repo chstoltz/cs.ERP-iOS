@@ -1,0 +1,390 @@
+# Zwei Apps aus einem Quellcode: CsErpMA (Mitarbeiter:innen, it.erpel.fruit) und CsErpPortal (Kund:innen, it.erpel.portal).
+# Gemeinsam sind App/, Watch/, Widget/, WatchWidget/ und Shared/; Eigenes liegt in Team/ und Kunden/ (Kennzeichen KUNDEN).
+# Xcode-Projekt aus dieser Datei erzeugen: tools/projekt.sh (Ergebnis mit committen, Xcode Cloud braucht es im Git)
+name: CsErp
+options:
+  bundleIdPrefix: it.erpel
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+  createIntermediateGroups: true
+  developmentLanguage: de
+
+packages:
+  CsKit:
+    path: CsKit
+  # Telefonieren mit der eigenen Nebenstelle (nur cs.ERP MA), Ausgabe ohne Video; Marke 5.5.52-novideo
+  linphonesw:
+    url: https://gitlab.linphone.org/BC/public/linphone-sdk-swift-ios.git
+    revision: e0f769fe6bc3b8016965287d589c5518cf84703e
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    # Beide aus RELEASE, eingetragen von tools/version.sh
+    MARKETING_VERSION: "1.0.0"
+    CSERP_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ZL473TCU8U
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+
+targets:
+  # ---------- cs.ERP MA: Mitarbeiter:innen ----------
+  CsErpMA:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+      - Team/App
+      - Team/Shared
+    dependencies:
+      - package: CsKit
+      - package: linphonesw
+      - target: CsErpMAWatch
+      - target: CsErpMAWidget
+      - target: CsErpMAShare
+      - target: CsErpMAFiles
+    entitlements:
+      path: Team/App/CsErpMA.entitlements
+      properties:
+        aps-environment: development
+        com.apple.developer.usernotifications.time-sensitive: true
+        com.apple.developer.carplay-driving-task: true
+        com.apple.developer.carplay-charging: true
+        com.apple.security.application-groups: [group.it.erpel.fruit]
+        keychain-access-groups: [$(AppIdentifierPrefix)it.erpel.fruit, $(AppIdentifierPrefix)it.erpel.fruit.shared, $(AppIdentifierPrefix)it.erpel.fruit.files]
+    info:
+      path: Team/App/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: de
+        CsErpVersion: $(CSERP_VERSION)
+        UIBackgroundModes: [location, remote-notification, fetch, voip, audio]
+        # Live-Aktivität „Einsatz“ (Sperrbildschirm, Dynamic Island)
+        NSSupportsLiveActivities: true
+        NSUserActivityTypes: [it.erpel.fruit.termin, ErpelFocusFilter, INStartCallIntent]
+        CFBundleURLTypes:
+          - CFBundleURLName: it.erpel.fruit
+            CFBundleURLSchemes: [erpelfruit]
+        BGTaskSchedulerPermittedIdentifiers: [it.erpel.fruit.sync]
+        # Fenster der App kommen von SwiftUI, CarPlay über eine eigene Szene (App/Work/CarPlay.swift)
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneClassName: CPTemplateApplicationScene
+                UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlayScene
+    settings:
+      base:
+        PRODUCT_NAME: CsErpMA
+        PRODUCT_BUNDLE_IDENTIFIER: it.erpel.fruit
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIconMA
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_KEY_CFBundleDisplayName: cs.ERP MA
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.business
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Zum Entsperren der App, wenn die App-Sperre eingeschaltet ist."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Zum Telefonieren mit Ihrer Nebenstelle, wenn Sie es in den Einstellungen einschalten."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Zum Scannen des QR-Codes aus cs.ERP („App verbinden“) und für Fotos als Anhang zu Tickets und Anfragen."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Für Ping, Portscan und Netzwerkscan unter „Tools“, zum Beispiel bei einem Kundenbesuch."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Beim Ein- und Auschecken wird der Standort zum Termin gespeichert."
+        INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription: "Rund um Ihre bestätigten Termine: automatisch einchecken am Terminort und – falls in cs.ERP eingeschaltet – der Kundenseite die Anfahrt zeigen, bis Sie einchecken."
+    scheme: {}
+
+  CsErpMAWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - Watch
+      - Team/Watch
+      - Shared
+    dependencies:
+      - package: CsKit
+      - target: CsErpMAWatchWidget
+    entitlements:
+      path: Team/Watch/CsErpMAWatch.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)it.erpel.fruit.watchkitapp, $(AppIdentifierPrefix)it.erpel.fruit.shared]
+    settings:
+      base:
+        PRODUCT_NAME: CsErpMAWatch
+        PRODUCT_BUNDLE_IDENTIFIER: it.erpel.fruit.watchkitapp
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIconMA
+        INFOPLIST_KEY_CFBundleDisplayName: cs.ERP MA
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: it.erpel.fruit
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
+        SKIP_INSTALL: YES
+    scheme: {}
+
+  CsErpMAWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Team/Widget
+      - Shared
+      - Team/Shared/VisitActivity.swift
+      - Team/Shared/Intents.swift
+    dependencies:
+      - package: CsKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Team/Widget/CsErpMAWidget.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)it.erpel.fruit.shared]
+    info:
+      path: Team/Widget/Info.plist
+      properties:
+        CFBundleDisplayName: cs.ERP MA
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_NAME: CsErpMAWidget
+        PRODUCT_BUNDLE_IDENTIFIER: it.erpel.fruit.widget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+
+  # Teilen → „In cs.ERP ablegen“
+  CsErpMAShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Team/Share
+      - Shared
+      - Team/Shared/Access.swift
+    dependencies:
+      - package: CsKit
+    entitlements:
+      path: Team/Share/CsErpMAShare.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)it.erpel.fruit.files]
+    info:
+      path: Team/Share/Info.plist
+      properties:
+        CFBundleDisplayName: In cs.ERP ablegen
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsFileWithMaxCount: 20
+              NSExtensionActivationSupportsImageWithMaxCount: 20
+              NSExtensionActivationSupportsMovieWithMaxCount: 5
+    settings:
+      base:
+        PRODUCT_NAME: CsErpMAShare
+        PRODUCT_BUNDLE_IDENTIFIER: it.erpel.fruit.share
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+
+  # Ort „cs.ERP MA“ in der Dateien-App
+  CsErpMAFiles:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Team/FileProvider
+      - Shared
+      - Team/Shared/Access.swift
+    dependencies:
+      - package: CsKit
+      - sdk: FileProvider.framework
+    entitlements:
+      path: Team/FileProvider/CsErpMAFiles.entitlements
+      properties:
+        com.apple.security.application-groups: [group.it.erpel.fruit]
+        keychain-access-groups: [$(AppIdentifierPrefix)it.erpel.fruit.files]
+    info:
+      path: Team/FileProvider/Info.plist
+      properties:
+        CFBundleDisplayName: cs.ERP MA
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.fileprovider-nonui
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FileProviderExtension
+          NSExtensionFileProviderSupportsEnumeration: true
+          NSExtensionFileProviderDocumentGroup: group.it.erpel.fruit
+    settings:
+      base:
+        PRODUCT_NAME: CsErpMAFiles
+        PRODUCT_BUNDLE_IDENTIFIER: it.erpel.fruit.fileprovider
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+
+  # Komplikationen und Smart Stack der Apple Watch
+  CsErpMAWatchWidget:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - WatchWidget
+      - Shared
+    dependencies:
+      - package: CsKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Team/WatchWidget/CsErpMAWatchWidget.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)it.erpel.fruit.shared]
+    info:
+      path: Team/WatchWidget/Info.plist
+      properties:
+        CFBundleDisplayName: cs.ERP MA
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_NAME: CsErpMAWatchWidget
+        PRODUCT_BUNDLE_IDENTIFIER: it.erpel.fruit.watchkitapp.widget
+        SKIP_INSTALL: YES
+
+  # ---------- cs.ERP: Kund:innen. Ohne Standort, CarPlay, Live-Aktivität, Teilen- und Dateien-Erweiterung ----------
+  CsErpPortal:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+      - Kunden/App
+    dependencies:
+      - package: CsKit
+      - target: CsErpPortalWatch
+      - target: CsErpPortalWidget
+    entitlements:
+      path: Kunden/App/CsErpPortal.entitlements
+      properties:
+        aps-environment: development
+        keychain-access-groups: [$(AppIdentifierPrefix)it.erpel.portal, $(AppIdentifierPrefix)it.erpel.portal.shared]
+    info:
+      path: Kunden/App/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: de
+        CsErpVersion: $(CSERP_VERSION)
+        UIBackgroundModes: [remote-notification, fetch]
+        CFBundleURLTypes:
+          - CFBundleURLName: it.erpel.portal
+            CFBundleURLSchemes: [erpelportal]
+        BGTaskSchedulerPermittedIdentifiers: [it.erpel.portal.sync]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KUNDEN
+        PRODUCT_NAME: CsErpPortal
+        PRODUCT_BUNDLE_IDENTIFIER: it.erpel.portal
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_KEY_CFBundleDisplayName: cs.ERP
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.business
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Zum Entsperren der App, wenn die App-Sperre eingeschaltet ist."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Zum Scannen des QR-Codes aus cs.ERP („App verbinden“) und für Fotos als Anhang zu Anfragen."
+    scheme: {}
+
+  CsErpPortalWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - Watch
+      - Kunden/Watch
+      - Shared
+    dependencies:
+      - package: CsKit
+      - target: CsErpPortalWatchWidget
+    entitlements:
+      path: Kunden/Watch/CsErpPortalWatch.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)it.erpel.portal.watchkitapp, $(AppIdentifierPrefix)it.erpel.portal.shared]
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KUNDEN
+        PRODUCT_NAME: CsErpPortalWatch
+        PRODUCT_BUNDLE_IDENTIFIER: it.erpel.portal.watchkitapp
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: cs.ERP
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: it.erpel.portal
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
+        SKIP_INSTALL: YES
+    scheme: {}
+
+  CsErpPortalWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    dependencies:
+      - package: CsKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Kunden/Widget/CsErpPortalWidget.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)it.erpel.portal.shared]
+    info:
+      path: Kunden/Widget/Info.plist
+      properties:
+        CFBundleDisplayName: cs.ERP
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KUNDEN
+        PRODUCT_NAME: CsErpPortalWidget
+        PRODUCT_BUNDLE_IDENTIFIER: it.erpel.portal.widget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+
+  CsErpPortalWatchWidget:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - WatchWidget
+      - Shared
+    dependencies:
+      - package: CsKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Kunden/WatchWidget/CsErpPortalWatchWidget.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)it.erpel.portal.shared]
+    info:
+      path: Kunden/WatchWidget/Info.plist
+      properties:
+        CFBundleDisplayName: cs.ERP
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KUNDEN
+        PRODUCT_NAME: CsErpPortalWatchWidget
+        PRODUCT_BUNDLE_IDENTIFIER: it.erpel.portal.watchkitapp.widget
+        SKIP_INSTALL: YES

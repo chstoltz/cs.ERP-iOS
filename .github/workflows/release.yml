@@ -1,0 +1,93 @@
+# Gerätebuild ohne Signatur für den App Store. Signiert wird auf dem Entwicklungsrechner (tools/release.sh),
+# der Mac bei GitHub sieht weder Zertifikat noch Schlüssel.
+# Startet nur von Hand (gh workflow run release.yml). Pushes bauen nichts;
+# die Logik wird lokal getestet: swift test --package-path CsKit
+name: Release-Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Welche App
+        type: choice
+        options: [beide, ma, it]
+        default: beide
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TZ: Europe/Berlin
+
+jobs:
+  kit:
+    name: CsKit (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - run: ln -sf /usr/share/zoneinfo/Europe/Berlin /etc/localtime || true
+      - uses: actions/checkout@v4
+      - run: swift test --package-path CsKit
+      - run: apt-get update -qq && apt-get install -y -qq python3-yaml && python3 tools/check.py
+
+  device:
+    name: iOS mit Watch, Widgets und Erweiterungen (Gerät, unsigniert)
+    needs: kit
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          # Xcode 27, falls vorhanden; sonst das neueste 26 (iOS-26-SDK nimmt Apple bis April 2027 an)
+          x=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$x" ] || x=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          test -n "$x" || { echo "::error::Kein Xcode 26 oder 27 auf diesem Runner"; exit 1; }
+          sudo xcode-select -s "$x"
+          xcodebuild -version
+      - run: brew install xcodegen
+      - run: tools/version.sh
+      - run: xcodegen generate
+      - name: Bauen und packen
+        env:
+          APP: ${{ inputs.app }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          apps="CsErpMA CsErpPortal"
+          [ "$APP" = ma ] && apps=CsErpMA
+          [ "$APP" = it ] && apps=CsErpPortal
+          for a in $apps; do
+            xcodebuild -project CsErp.xcodeproj -scheme "$a" -configuration Release \
+              -destination 'generic/platform=iOS' -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD" -quiet build
+            app="build/Build/Products/Release-iphoneos/$a.app"
+            test -d "$app/Watch/${a}Watch.app"
+            test -d "$app/PlugIns/${a}Widget.appex"
+            test -d "$app/Watch/${a}Watch.app/PlugIns/${a}WatchWidget.appex"
+            if [ "$a" = CsErpMA ]; then
+              test -d "$app/PlugIns/${a}Share.appex"
+              test -d "$app/PlugIns/${a}Files.appex"
+            elif plutil -convert xml1 -o - "$app/Info.plist" | grep -q NSLocation; then
+              echo "::error::cs.ERP darf nicht nach dem Standort fragen"; exit 1
+            fi
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' "$app/Info.plist"
+            ditto -c -k --keepParent "$app" "$a-unsigned.zip"
+          done
+      - uses: actions/upload-artifact@v4
+        if: inputs.app != 'it'
+        with:
+          name: CsErpMA-unsigned
+          path: CsErpMA-unsigned.zip
+          retention-days: 35
+      - uses: actions/upload-artifact@v4
+        if: inputs.app != 'ma'
+        with:
+          name: CsErpPortal-unsigned
+          path: CsErpPortal-unsigned.zip
+          retention-days: 35

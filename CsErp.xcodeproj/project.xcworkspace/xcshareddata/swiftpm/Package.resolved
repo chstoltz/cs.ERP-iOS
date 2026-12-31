@@ -1,0 +1,13 @@
+{
+  "pins" : [
+    {
+      "identity" : "linphone-sdk-swift-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://gitlab.linphone.org/BC/public/linphone-sdk-swift-ios.git",
+      "state" : {
+        "revision" : "e0f769fe6bc3b8016965287d589c5518cf84703e"
+      }
+    }
+  ],
+  "version" : 2
+}
