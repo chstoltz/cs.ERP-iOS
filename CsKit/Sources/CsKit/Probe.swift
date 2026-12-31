@@ -391,7 +391,17 @@ public final class Probe: @unchecked Sendable {
 
     private static func id() -> [UInt8] { [UInt8.random(in: 0...255), UInt8.random(in: 0...255)] }
     static func ptrQuery(_ ip: [UInt8]) -> [UInt8] {
-        id() + [0, 0, 0, 1, 0, 0, 0, 0, 0, 0] + (ip.reversed().map(String.init) + ["in-addr", "arpa"]).flatMap { [UInt8($0.utf8.count)] + Array($0.utf8) } + [0, 0, 12, 0, 1]
+        // in Schritten statt als ein Ausdruck: Swift 6.1 unter Linux prüft den langen Ausdruck nicht in vertretbarer Zeit
+        var labels: [String] = ip.reversed().map { String($0) }
+        labels += ["in-addr", "arpa"]
+        var out: [UInt8] = id()
+        out += [0, 0, 0, 1, 0, 0, 0, 0, 0, 0] as [UInt8]
+        for label in labels {
+            out.append(UInt8(label.utf8.count))
+            out += Array(label.utf8)
+        }
+        out += [0, 0, 12, 0, 1] as [UInt8]
+        return out
     }
 
     /// Name ab [at] und die Stelle dahinter; nil = beschädigte Antwort
@@ -428,7 +438,16 @@ public final class Probe: @unchecked Sendable {
     }
 
     static func netbiosQuery() -> [UInt8] {
-        id() + [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0x20] + ([42] + [UInt8](repeating: 0, count: 15)).flatMap { [65 + ($0 >> 4), 65 + ($0 & 15)] } + [0, 0, 0x21, 0, 1]
+        var name: [UInt8] = [42]
+        name += [UInt8](repeating: 0, count: 15)
+        var out: [UInt8] = id()
+        out += [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0x20] as [UInt8]
+        for byte in name {
+            out.append(65 + (byte >> 4))
+            out.append(65 + (byte & 15))
+        }
+        out += [0, 0, 0x21, 0, 1] as [UInt8]
+        return out
     }
 
     struct NetBios: Equatable { let name: String?; let group: String?; let mac: String? }
