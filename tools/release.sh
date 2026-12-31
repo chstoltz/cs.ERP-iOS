@@ -17,7 +17,7 @@ OUT="$ROOT/build/dist"
 TEAM=ZL473TCU8U
 
 case "${1:-}" in
-    ma) EXE=CsErpMA; BASE=it.erpel.fruit; LABEL=cs.ERP MA ;;
+    ma) EXE=CsErpMA; BASE=it.erpel.fruit; LABEL=cs.ERP-MA ;;
     it) EXE=CsErpPortal; BASE=it.erpel.portal; LABEL=cs.ERP ;;
     *) echo "Aufruf: tools/release.sh ma|it [RUN-ID]" >&2; exit 2 ;;
 esac
