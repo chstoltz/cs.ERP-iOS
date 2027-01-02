@@ -6,7 +6,8 @@ Zwei Apps für iPhone, iPad und Apple Watch aus einem Quellcode – Gegenstück 
   Fragt nie nach dem Standort.
 - **cs.ERP MA** für Mitarbeiter:innen (`it.erpel.fruit`, TestFlight): der volle Umfang der früheren gemeinsamen App.
 
-Jede App nimmt nur die eigene Kontoart an; bei der anderen nennt sie die richtige App. cs.ERP-iOS heißt nur noch das Repository.
+Jede App nimmt nur die eigene Kontoart an; bei der anderen nennt sie die richtige App. cs.ERP-iOS heißt nur noch das öffentliche Repository bei
+GitHub, in dem die Apps gebaut werden; entwickelt wird im Ordner `ios/` von cs.App, `tools/oeffentlich.sh` überträgt den Stand.
 
 ## Aufbau
 
@@ -30,7 +31,8 @@ Verweise aller Bestandteile. Gebaut, signiert und an TestFlight geliefert wird m
 Signatur, nur von Hand mit `gh workflow run release.yml`, ab 2027); dann wird lokal signiert und hochgeladen (`tools/release.sh`,
 `tools/upload.py`).
 
-Die Version steht in `RELEASE`, wie bei cs.ERP im Format JJJJ.MM.X.Y(-beta): X zählt neue Funktionen, Y Fehlerbehebungen.
+Die Version steht in `RELEASE` im Hauptordner (gemeinsam mit Android, `ios/RELEASE` verweist darauf), wie bei cs.ERP als
+Hauptrelease.Featurerelease.Bugfixrelease, ein Hotfix als `-HF<n>`.
 `tools/projekt.sh` überträgt sie ins Projekt.
 
 ## Funktionen

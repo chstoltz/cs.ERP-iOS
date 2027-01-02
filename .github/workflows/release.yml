@@ -3,6 +3,7 @@
 # Startet nur von Hand (gh workflow run release.yml). Pushes bauen nichts;
 # die Logik wird lokal getestet: swift test --package-path CsKit
 name: Release-Build
+run-name: Release-Build ${{ inputs.kennung }}
 
 on:
   workflow_dispatch:
@@ -12,6 +13,9 @@ on:
         type: choice
         options: [beide, ma, it]
         default: beide
+      kennung:
+        description: Kennung des Aufrufs (leer, wenn von Hand)
+        default: ''
 
 concurrency:
   group: release
